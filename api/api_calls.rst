@@ -317,6 +317,15 @@ Machine
    * - ``GET /v1/machine:menu_screen``
      -
      - Returns the currently active firmware menu screen as a binary 40x25 character matrix followed by a 40x25 colour-attribute matrix. Use this together with ``/v1/machine:input`` to drive and inspect the menu over REST without using the video stream. If no readable menu screen is active, the endpoint returns ``404 Not Found`` with the normal JSON ``errors`` array.
+   * - ``GET /v1/machine:screenshot``
+     - *[format]*
+     - Returns the next complete picture of the VIC, with or without a running stream. The picture has 384 x 272 pixels in PAL
+       and 384 x 240 in NTSC. *format* is ``png`` (default) for a PNG file with the active palette, or ``raw`` for the VIC colour
+       numbers: 192 bytes per line, top line first, two pixels per byte with the left one in the low nibble. The call is available
+       on the Ultimate 64, the Ultimate 64 Elite II and the C64 Ultimate. It returns ``501 Not Implemented`` when the FPGA does not
+       support it.
+
+       Example: ``curl -o screen.png http://<ip>/v1/machine:screenshot``
    * - ``PUT /v1/machine:writemem``
      - | *address*
        | *data*
@@ -658,16 +667,48 @@ The U64 supports streaming video and audio over its LAN port. The following API 
    * - URL
      - Parameters
      - Action
+   * - ``GET /v1/streams``
+     -
+     - Returns the running streams, whichever way they were started. Every entry of ``streams`` has the fields **stream**,
+       **interface** (``ethernet`` or ``wifi``), **source_ip**, **ip** (the destination), **stops_in_ms** (0 when the stream has no
+       time limit) and **encoding**. Video adds **frame_interval** and **palette**, audio adds **sample_rate** and
+       **channel_mode**, and debug adds **bus_mode**.
    * - ``PUT /v1/streams/<stream name>:start``
      - | *ip*
+       | *[palette]*
      - Use this command to start one of the available streams. Valid stream names are **video**, **audio** and **debug**.
        The IP number parameter is required for the U64 to know where to send the stream to. The default port number that the
        data stream is sent to is 11000 for the video stream, 11001 for the audio stream and 11002 for the debug stream. A
        custom port number can be added to the IP address, after a colon separator; e.g. *192.168.178.224:6789* .
-       Note that turning on the video stream will automatically turn off the debug stream.
+       Note that turning on the video stream will automatically turn off the debug stream. With *palette* set to 1, the video stream
+       also carries the colours of the VIC. The stream is always sent over Ethernet.
    * - ``PUT /v1/streams/<stream name>:stop``
      -
      - With this command a data stream can be turned off. Valid stream names are **video**, **audio** and **debug**.
+       A stream over WiFi is not affected.
+   * - ``PUT /v1/streams/video:start_wifi``
+     - | *ip*
+       | *[frame_interval]*
+       | *[palette]*
+     - Sends the video stream over WiFi. It can run at the same time as the stream over Ethernet. *ip* is the address or name of
+       one host, optionally with a port; a multicast or broadcast address is refused. The default port is 11000.
+       *frame_interval* is a number from 1 to 255: at most one frame in this many is sent, 1 by default. With *palette* set to 1,
+       the colours of the VIC are sent as well.
+   * - ``PUT /v1/streams/audio:start_wifi``
+     - | *ip*
+       | *[channel_mode]*
+       | *[sample_rate]*
+     - Sends the audio stream over WiFi. *ip* is as above, with default port 11001. *channel_mode* is ``auto`` (default),
+       ``stereo`` or ``mono``. With ``auto``, one channel is sent while left and right are practically the same. *sample_rate* is
+       ``48000`` (default) or ``24000``.
+   * - ``PUT /v1/streams/<stream name>:stop_wifi``
+     -
+     - Turns off a stream over WiFi. Valid stream names are **video** and **audio**.
+
+Streams over WiFi are available on the Ultimate 64, the Ultimate 64 Elite II and the C64 Ultimate. ``start_wifi`` returns
+``501 Not Implemented`` when the FPGA does not support them, and ``503 Service Unavailable`` when the WiFi link is down. When the
+stream is already running over WiFi, ``start_wifi`` replaces it, also when it is sent to another host. See
+:doc:`Data Streams <../data_streams>` for more information about the streams.
 
 File Manipulation
 ~~~~~~~~~~~~~~~~~

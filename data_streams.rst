@@ -8,12 +8,12 @@ Introduction
 Context
 -------
 
-The Ultimate-64 is capable of streaming real time data over its built-in Ethernet port. Currently,
-there are two different types of streams that the machine can output:
+The Ultimate-64 is capable of streaming real time data over its built-in Ethernet port. Video and audio
+can also be sent over WiFi. The machine can output these types of streams:
 
 * VIC Video Stream
 * Audio Stream
-* Debug Stream
+* Debug Stream (Ethernet only)
 
 This page describes these features in more detail.
  
@@ -82,6 +82,23 @@ addresses if you like to receive more than one stream.
 
 
 
+Streaming over WiFi
+===================
+
+Starting from firmware version 3.16, the video and audio streams can also be sent over WiFi, for example when no network
+cable is connected. This is available on the Ultimate 64, the Ultimate 64 Elite II and the C64 Ultimate. The streams over
+WiFi can run at the same time as the streams over Ethernet.
+
+* A stream over WiFi goes to one host. Multicast and broadcast addresses are refused.
+* The video is compressed without loss. When a picture has too much detail for the WiFi link, the frame rate drops, but every
+  pixel stays exact.
+* The audio is compressed without loss at 48 kHz. By default, only one channel is sent while left and right are practically
+  the same. With a sample rate of 24 kHz, the audio takes less of the WiFi link, which leaves more for the video.
+* Lost packets are not sent again, so there can be gaps when the WiFi signal is weak. Use the latest firmware for the WiFi
+  module, see :doc:`Using WiFi on the Ultimate 64 <howto/wifi>`.
+* A stream stops when the WiFi link goes down or when the IP address of the WiFi changes.
+
+
 Starting and Stopping Streams
 =============================
 The available streams can be started and stopped in different ways. When the machine is turned on,
@@ -122,10 +139,29 @@ Examples:
 |239.0.2.77:64738    | multicast address with port number specified            |
 +--------------------+---------------------------------------------------------+
 
+The entries "VIC Stream (WiFi)" and "Audio Stream (WiFi)" start and stop the streams over WiFi. Their destination has the same
+format, but it cannot be a multicast address. The configuration screen "Data Streams" has these settings for them:
+
+* WiFi Stream VIC to
+* WiFi Stream Audio to
+* WiFi Audio Channels: Auto, Stereo or Mono
+* WiFi Audio Sample Rate: 48 kHz or 24 kHz
+
+
+Using the ReST API
+------------------
+
+The :doc:`ReST API <api/api_calls>` starts and stops streams over Ethernet and over WiFi, with all options, and lists the
+running streams. For example, to send the video stream over WiFi to 192.168.0.100::
+
+  curl -X PUT "http://192.168.0.64/v1/streams/video:start_wifi?ip=192.168.0.100"
+
+The channel and sample rate settings of the "Data Streams" screen only apply to streams that are started from the menu.
+
 
 Using the TCP command interface
 -------------------------------
-Using the TCP socket '64', the following commands have been added to start and stop streams.
+Using the TCP socket '64', the following commands have been added to start and stop streams over Ethernet.
 
 * Enable output stream: FF2n
 * Disable output stream: FF3n
@@ -167,6 +203,11 @@ To disable stream 0, you send:
 
 Available streams
 =================
+
+The formats below are those of the streams over Ethernet. The formats over WiFi are described in `stream_formats.md`_.
+
+.. _stream_formats.md: https://github.com/GideonZ/1541ultimate/blob/master/doc/stream_formats.md
+
 
 VIC Video Stream (ID 0)
 -----------------------
@@ -343,6 +384,13 @@ This version can also be compiled on Mac OS.
 
 Python scripts
 --------------
+`stream_client.py`_ shows the video stream in a browser and plays the audio stream, over Ethernet or WiFi. It needs Python 3.8
+or later and no other packages::
+
+  python3 stream_client.py --interface wifi <ip address of the Ultimate>
+
+.. _stream_client.py: https://github.com/GideonZ/1541ultimate/blob/master/python/stream_client.py
+
 Also there are example scripts in the 'python' directory of the ultimate repository to show how
 grabbing of video data and audio data is done. This example scripts can be seen here: `grab.py`_ and `grab_audio.py`_
 

@@ -40,8 +40,10 @@ Functionality Available on WiFi
 ===============================
 The WiFi module is used as a transparent network adapter to the Ultimate 64 management application. Therefore, the
 WiFi can be used for telnet, ftp, modem emulation and also to connect to the internet with the appropriate software or
-built-in functionality such as searching the online Assembly64 database. The WiFi *cannot* be used for streaming
-video and audio. This is only available on the LAN port.
+built-in functionality such as searching the online Assembly64 database.
+
+Starting from firmware version 3.16, the WiFi can also be used for streaming video and audio to one receiver, see
+:doc:`Data Streams <../data_streams>`. The debug stream and streams to a multicast address are only available on the LAN port.
 
 Tin Foil Hats
 =============

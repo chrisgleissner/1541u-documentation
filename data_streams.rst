@@ -271,9 +271,8 @@ and right interleaved, starting with the left channel. Thus, the total UDP packe
   02 00 fd ff 03 00 fd ff 00 00 fe ff 02 00 ...
   -seq- left--right-left--right-left--right-... 
 
-An audio packet over WiFi never has 770 bytes. A receiver can therefore tell the two formats apart by the length: a packet of
-770 bytes contains samples as shown above, and a packet of any other length contains compressed audio. Do not play compressed
-audio as samples, because the result is very loud noise. See `stream_formats.md`_ for how to decode it.
+An audio packet of any other length was sent over WiFi and is compressed. Played as samples, it is loud noise.
+`stream_formats.md`_ describes how to decode it.
 
 The sample rate of the stream is close to 48000 Hz. It depends on the video mode. The actual sample
 rate for PAL is: 
